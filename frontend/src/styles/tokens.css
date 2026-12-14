@@ -1,0 +1,78 @@
+:root,
+[data-theme="dark"] {
+  --cc-bg-primary: #080807;
+  --cc-bg-secondary: #10100f;
+  --cc-sidebar-bg: #090909;
+  --cc-bg-elevated: #191715;
+  --cc-glass-bg: #111110;
+  --cc-glass-bg-secondary: #151412;
+  --cc-glass-bg-hover: #1c1a17;
+  --cc-glass-border: #292522;
+  --cc-glass-border-strong: #3d3630;
+  --cc-glass-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+
+  --cc-text-primary: #f5f3f0;
+  --cc-text-secondary: #a6a19b;
+  --cc-text-muted: #77716b;
+
+  --cc-accent-orange: #ff9b35;
+  --cc-accent-terracotta: #d58d70;
+  --cc-accent-terracotta-muted: #b98772;
+  --cc-accent-cyan: #ff9b35;
+  --cc-accent-teal: #b98772;
+  --cc-accent-blue: #d58d70;
+
+  --cc-status-success: #34d399;
+  --cc-status-warning: #ff9b35;
+  --cc-status-error: #fb7185;
+
+  --cc-code-bg: #0c0c0b;
+  --cc-input-bg: #0e0d0c;
+  --cc-sidebar-active: #d58d70;
+
+  --cc-aurora-1: rgba(255, 155, 53, 0.14);
+  --cc-aurora-2: rgba(213, 141, 112, 0.1);
+  --cc-aurora-3: rgba(185, 135, 114, 0.08);
+  --cc-refraction: rgba(255, 155, 53, 0.06);
+  --cc-border-glow: #453c34;
+  --cc-particle-rgb: 255, 155, 53;
+}
+
+[data-theme="light"] {
+  --cc-bg-primary: #faf8f5;
+  --cc-bg-secondary: #f3efe9;
+  --cc-sidebar-bg: #f5f1eb;
+  --cc-bg-elevated: #ffffff;
+  --cc-glass-bg: #ffffff;
+  --cc-glass-bg-secondary: #f6f2ec;
+  --cc-glass-bg-hover: #efe9e0;
+  --cc-glass-border: #e3dcd3;
+  --cc-glass-border-strong: #cfc4b7;
+  --cc-glass-shadow: 0 2px 10px rgba(28, 22, 16, 0.06);
+
+  --cc-text-primary: #171412;
+  --cc-text-secondary: #575049;
+  --cc-text-muted: #787067;
+
+  --cc-accent-orange: #e06d14;
+  --cc-accent-terracotta: #b8684b;
+  --cc-accent-terracotta-muted: #9a573f;
+  --cc-accent-cyan: #e06d14;
+  --cc-accent-teal: #9a573f;
+  --cc-accent-blue: #b8684b;
+
+  --cc-status-success: #059669;
+  --cc-status-warning: #d97706;
+  --cc-status-error: #e11d48;
+
+  --cc-code-bg: #f6f3ee;
+  --cc-input-bg: #ffffff;
+  --cc-sidebar-active: #d58d70;
+
+  --cc-aurora-1: rgba(224, 109, 20, 0.1);
+  --cc-aurora-2: rgba(184, 104, 75, 0.08);
+  --cc-aurora-3: rgba(154, 87, 63, 0.06);
+  --cc-refraction: rgba(224, 109, 20, 0.05);
+  --cc-border-glow: #c8b8a6;
+  --cc-particle-rgb: 224, 109, 20;
+}

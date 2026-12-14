@@ -1,0 +1,108 @@
+{
+  "steps": [
+    {
+      "name": "startup",
+      "ok": true,
+      "detail": "Backend http://127.0.0.1:8015 and Frontend http://127.0.0.1:5175 healthy"
+    },
+    {
+      "name": "0_landing_page_reference1",
+      "ok": true,
+      "detail": "Orange-glow Reference 1 Landing Page verified at 1440px and 390px"
+    },
+    {
+      "name": "1_login_redirect",
+      "ok": true,
+      "detail": "Unauthenticated redirected to http://127.0.0.1:5175/login"
+    },
+    {
+      "name": "2_forgot_password_page",
+      "ok": true,
+      "detail": "Forgot password screen rendered"
+    },
+    {
+      "name": "3_signup_and_dashboard",
+      "ok": true,
+      "detail": "Registered disposable user and loaded Reference 2 Dashboard & grouped Sidebar"
+    },
+    {
+      "name": "4_connect_github_repo",
+      "ok": true,
+      "detail": "Connected https://github.com/karpathy/micrograd"
+    },
+    {
+      "name": "5_real_indexing_completed",
+      "ok": true,
+      "detail": "micrograd cloned, parsed, embedded via NVIDIA Embed 8B (4096d), stored in ChromaDB"
+    },
+    {
+      "name": "6_workspace_monaco_live_explain",
+      "ok": true,
+      "detail": "Workspace + real Kimi K3.1 Pro Explain File (5109 chars)"
+    },
+    {
+      "name": "7_code_explorer",
+      "ok": true,
+      "detail": "Code Explorer rendered repo tree and symbols"
+    },
+    {
+      "name": "8_function_explorer_live_ai",
+      "ok": true,
+      "detail": "Function Explorer filtered 'backward' and received real AI explanation (4454 chars)"
+    },
+    {
+      "name": "9_execution_flow_live_ai",
+      "ok": true,
+      "detail": "Execution Flow generated static graph, Mermaid diagram, and Kimi K3.1 Pro Flow Summary"
+    },
+    {
+      "name": "10_nl_semantic_search",
+      "ok": true,
+      "detail": "Multimodal search (All/Code/Docs/Images) returned real micrograd/engine.py results"
+    },
+    {
+      "name": "11_bug_analysis_live_ai",
+      "ok": true,
+      "detail": "Live static + Nemotron bug scan completed cleanly"
+    },
+    {
+      "name": "12_improvements_live_diff",
+      "ok": true,
+      "detail": "Live Kimi K3.1 Pro refactoring DiffEditor + insight cards rendered"
+    },
+    {
+      "name": "13_documentation_live_ai",
+      "ok": true,
+      "detail": "Generated live repository Markdown documentation (2699 chars)"
+    },
+    {
+      "name": "14_mentor_live_stream_and_citation_jump",
+      "ok": true,
+      "detail": "Live streaming Mentor answer (4340 chars) + citation jump to Workspace verified"
+    },
+    {
+      "name": "15_architecture_explorer",
+      "ok": true,
+      "detail": "React Flow architecture graph rendered real nodes and inspector"
+    },
+    {
+      "name": "16_settings_theme_persistence",
+      "ok": true,
+      "detail": "Light theme persisted across reload (light)"
+    },
+    {
+      "name": "17_responsive_mobile",
+      "ok": true,
+      "detail": "Verified zero overflow at 1440px & 390px, paired fonts, and zero slop classes"
+    },
+    {
+      "name": "18_delete_logout_protected",
+      "ok": true,
+      "detail": "Repository deleted, logged out, and protected routes blocked"
+    }
+  ],
+  "console_errors": [],
+  "expected_503_console_logs": 0,
+  "page_errors": [],
+  "server_5xx": []
+}

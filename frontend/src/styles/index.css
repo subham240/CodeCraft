@@ -1,0 +1,293 @@
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100vh;
+    background-color: var(--cc-bg-primary);
+    color: var(--cc-text-primary);
+    font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: 'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Matte black & warm charcoal developer shell */
+.cc-ambient-backdrop {
+  background-color: var(--cc-bg-primary);
+}
+
+/* Landing architectural grid + bottom orange glow */
+.cc-arch-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 155, 53, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 155, 53, 0.055) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+.cc-glass-panel {
+  background: var(--cc-glass-bg);
+  border: 1px solid var(--cc-glass-border);
+  box-shadow: var(--cc-glass-shadow);
+}
+
+.cc-glass-panel-secondary {
+  background: var(--cc-glass-bg-secondary);
+  border: 1px solid var(--cc-glass-border);
+}
+
+.cc-glass-hover {
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.cc-glass-hover:hover {
+  background: var(--cc-glass-bg-hover);
+  border-color: var(--cc-glass-border-strong);
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(166, 161, 155, 0.38);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(213, 141, 112, 0.45);
+}
+
+/* Monaco citation line highlight */
+.cc-cited-line {
+  background: rgba(255, 155, 53, 0.14) !important;
+  border-left: 3px solid #ff9b35 !important;
+}
+
+.cc-cited-line-glyph {
+  background: #ff9b35;
+  width: 4px !important;
+  margin-left: 4px;
+  border-radius: 2px;
+}
+
+/* Grounded Markdown styling */
+.cc-markdown {
+  color: var(--cc-text-primary);
+  line-height: 1.65;
+}
+.cc-markdown h1,
+.cc-markdown h2,
+.cc-markdown h3,
+.cc-markdown h4 {
+  font-family: 'Space Grotesk', 'IBM Plex Sans', sans-serif;
+  font-weight: 700;
+  color: var(--cc-text-primary);
+  margin-top: 1em;
+  margin-bottom: 0.45em;
+}
+.cc-markdown h1 { font-size: 1.35rem; }
+.cc-markdown h2 { font-size: 1.125rem; }
+.cc-markdown h3 { font-size: 1rem; }
+.cc-markdown p { margin-bottom: 0.65em; }
+.cc-markdown ul,
+.cc-markdown ol {
+  margin: 0.5em 0 0.75em 1.25em;
+  list-style-position: outside;
+}
+.cc-markdown ul { list-style-type: disc; }
+.cc-markdown ol { list-style-type: decimal; }
+.cc-markdown li { margin-bottom: 0.3em; }
+.cc-markdown strong { color: var(--cc-text-primary); font-weight: 600; }
+.cc-markdown a { color: var(--cc-accent-orange); text-decoration: underline; }
+.cc-markdown blockquote {
+  border-left: 3px solid var(--cc-accent-terracotta);
+  padding-left: 0.85em;
+  color: var(--cc-text-secondary);
+  margin: 0.75em 0;
+}
+.cc-markdown :not(pre) > code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85em;
+  background: rgba(255, 155, 53, 0.12);
+  color: var(--cc-accent-orange);
+  padding: 0.15em 0.4em;
+  border-radius: 0.35rem;
+}
+.cc-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75em 0;
+  font-size: 0.85em;
+}
+.cc-markdown th,
+.cc-markdown td {
+  border: 1px solid var(--cc-glass-border);
+  padding: 0.45em 0.65em;
+  text-align: left;
+}
+.cc-markdown th {
+  background: var(--cc-bg-elevated);
+  font-weight: 600;
+}
+
+/* Light-theme contrast refinements */
+[data-theme='light'] .text-emerald-300 { color: #047857; }
+[data-theme='light'] .text-rose-300,
+[data-theme='light'] .text-rose-400 { color: #be123c; }
+[data-theme='light'] .text-amber-200,
+[data-theme='light'] .text-amber-300 { color: #b45309; }
+[data-theme='light'] .text-orange-300,
+[data-theme='light'] .text-orange-400 { color: #c2410c; }
+[data-theme='light'] .text-sky-300,
+[data-theme='light'] .text-sky-400 { color: #0369a1; }
+[data-theme='light'] .bg-white\/5 { background-color: rgba(23, 20, 18, 0.05); }
+[data-theme='light'] .bg-white\/\[0\.03\] { background-color: rgba(23, 20, 18, 0.035); }
+[data-theme='light'] .bg-white\/\[0\.02\] { background-color: rgba(23, 20, 18, 0.025); }
+[data-theme='light'] .bg-white\/\[0\.04\] { background-color: rgba(23, 20, 18, 0.045); }
+
+select option {
+  background-color: var(--cc-bg-elevated);
+  color: var(--cc-text-primary);
+}
+
+@keyframes cc-arc-breathe {
+  0%, 100% { opacity: 0.86; }
+  50% { opacity: 1; }
+}
+
+@keyframes cc-scan-sweep {
+  0% { transform: translateY(-100%); opacity: 0.15; }
+  50% { opacity: 0.85; }
+  100% { transform: translateY(420%); opacity: 0.15; }
+}
+
+@keyframes cc-edge-flow {
+  to { stroke-dashoffset: -28; }
+}
+
+@keyframes cc-data-stream {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(350%); }
+}
+
+.cc-arc-glow { animation: cc-arc-breathe 6s ease-in-out infinite; }
+.cc-scan-beam { animation: cc-scan-sweep 2.2s ease-in-out infinite; }
+.cc-edge-flow { stroke-dasharray: 8 6; animation: cc-edge-flow 1.4s linear infinite; }
+.cc-data-stream-bar { animation: cc-data-stream 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+
+/* Subtle surface border illumination inside components layer so utility overflow-* classes always win */
+@layer components {
+  .cc-liquid-glass {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+  }
+
+  .cc-liquid-glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 200ms ease;
+    background: radial-gradient(
+      280px circle at var(--mx, 50%) var(--my, 50%),
+      var(--cc-refraction),
+      transparent 68%
+    );
+    z-index: -1;
+  }
+
+  .cc-liquid-glass:hover::before {
+    opacity: 1;
+  }
+
+  .cc-liquid-glass:hover {
+    border-color: var(--cc-border-glow);
+  }
+}
+
+/* React Flow theme integration */
+.react-flow__controls {
+  background: var(--cc-card-bg) !important;
+  border: 1px solid var(--cc-glass-border) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  box-shadow: var(--cc-glass-shadow);
+}
+
+.react-flow__controls-button {
+  background: var(--cc-card-bg) !important;
+  border-bottom: 1px solid var(--cc-glass-border) !important;
+  color: var(--cc-text-primary) !important;
+  fill: var(--cc-text-primary) !important;
+  width: 30px !important;
+  height: 30px !important;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--cc-bg-elevated) !important;
+  color: var(--cc-accent-orange) !important;
+  fill: var(--cc-accent-orange) !important;
+}
+
+.react-flow__controls-button svg {
+  fill: currentColor !important;
+}
+
+.react-flow__minimap {
+  background: var(--cc-card-bg) !important;
+  border: 1px solid var(--cc-glass-border) !important;
+  border-radius: 10px !important;
+}
+
+.react-flow__attribution {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .cc-arc-glow,
+  .cc-scan-beam,
+  .cc-edge-flow,
+  .cc-data-stream-bar {
+    animation: none !important;
+  }
+  .cc-liquid-glass {
+    transition: none !important;
+  }
+}

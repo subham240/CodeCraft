@@ -1,0 +1,44 @@
+# Environment files (never commit real secrets)
+.env
+.env.*
+.env*
+!.env.example
+!backend/.env.example
+!frontend/.env.example
+*.bak
+backend/.env
+backend/.env.bak
+frontend/.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/tsconfig.tsbuildinfo
+*.log
+
+# Runtime Data (SQLite, ChromaDB, JWT secret, cloned repositories)
+data/sqlite/*
+!data/sqlite/.gitkeep
+data/chroma/*
+!data/chroma/.gitkeep
+data/repositories/*
+!data/repositories/.gitkeep
+
+# OS / Editor / Deploy artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.vercel

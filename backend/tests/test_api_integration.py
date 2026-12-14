@@ -290,7 +290,7 @@ def test_usage_summary_and_direct_api_key_integration(client, tmp_path, monkeypa
     assert summary["persistent_llm"]["total_tokens"] >= 500
     assert summary["limits"]["max_prompt_tokens"] >= 500
     assert summary["limits"]["max_output_tokens_cap"] == 2048
-    assert summary["limits"]["session_token_budget"] >= 100000
+    assert summary["limits"]["session_token_budget"] >= 1000000
 
     # Reject invalid format (spaces / short placeholder)
     bad_fmt = tc.put(

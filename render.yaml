@@ -33,7 +33,7 @@ services:
       - key: NVIDIA_MAX_PROMPT_TOKENS
         value: "3500"
       - key: NVIDIA_SESSION_TOKEN_BUDGET
-        value: "100000"
+        value: "1000000"
       - key: NVIDIA_TEMPERATURE
         value: "0.2"
       - key: NVIDIA_ENABLE_THINKING

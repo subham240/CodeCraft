@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, JSON, String, Text
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, JSON, LargeBinary, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
@@ -77,6 +77,7 @@ class Repository(Base):
     symbols = relationship("CodeSymbol", back_populates="repository", cascade="all, delete-orphan")
     conversations = relationship("Conversation", back_populates="repository", cascade="all, delete-orphan")
     bug_findings = relationship("BugFinding", back_populates="repository", cascade="all, delete-orphan")
+    vectors = relationship("RepositoryVector", back_populates="repository", cascade="all, delete-orphan")
 
 
 class RepositoryFile(Base):
@@ -146,3 +147,24 @@ class IndexedChunkCheckpoint(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utcnow, onupdate=_utcnow, nullable=False
     )
+
+
+class RepositoryVector(Base):
+    """Persistent compressed embedding backup enabling zero-API-cost ChromaDB recovery after container restarts."""
+
+    __tablename__ = "repository_vectors"
+    __table_args__ = (UniqueConstraint("repository_id", "chunk_id", name="uq_repo_vector_chunk"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    repository_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("repositories.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    chunk_id: Mapped[str] = mapped_column(String(600), index=True, nullable=False)
+    document: Mapped[str] = mapped_column(Text, nullable=False)
+    metadata_json: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    embedding_zlib: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow, onupdate=_utcnow, nullable=False
+    )
+
+    repository = relationship("Repository", back_populates="vectors")

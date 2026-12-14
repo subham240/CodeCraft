@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import threading
 import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -62,6 +63,48 @@ ENTRY_POINT_NAMES = {
 }
 
 IMAGE_BATCH_SIZE = 4
+_REPO_RECLONE_LOCKS_GUARD = threading.Lock()
+_REPO_RECLONE_LOCKS: Dict[str, threading.Lock] = {}
+
+
+def _get_reclone_lock(repo_id: str) -> threading.Lock:
+    with _REPO_RECLONE_LOCKS_GUARD:
+        lock = _REPO_RECLONE_LOCKS.get(repo_id)
+        if lock is None:
+            lock = threading.Lock()
+            _REPO_RECLONE_LOCKS[repo_id] = lock
+        return lock
+
+
+def ensure_repository_local_files(repo: Repository, db: Optional[Session] = None) -> Path:
+    """Return local clone path, automatically re-cloning public GitHub source if ephemeral storage was cleared."""
+    if repo.local_path:
+        existing = Path(repo.local_path)
+        try:
+            if existing.is_dir() and any(existing.iterdir()):
+                return existing
+        except OSError:
+            pass
+
+    if not repo.github_url:
+        raise ValueError("Repository has not been cloned yet.")
+
+    with _get_reclone_lock(repo.id):
+        if repo.local_path:
+            existing = Path(repo.local_path)
+            try:
+                if existing.is_dir() and any(existing.iterdir()):
+                    return existing
+            except OSError:
+                pass
+        local_dir, _branch, _sha = clone_repository_to_workspace(repo.id, repo.github_url)
+        repo.local_path = str(local_dir)
+        if db is not None:
+            try:
+                db.commit()
+            except Exception:
+                db.rollback()
+        return local_dir
 
 
 def _classify_file(rel_path: str, language: str) -> str:
@@ -860,10 +903,9 @@ def build_file_tree(files: List[RepositoryFile]) -> List[Dict[str, Any]]:
     return _serialize(root)
 
 
-def read_repository_file(repo: Repository, rel_path: str) -> str:
-    if not repo.local_path:
-        raise ValueError("Repository has not been cloned yet.")
-    target = safe_join_repo_path(repo.local_path, rel_path)
+def read_repository_file(repo: Repository, rel_path: str, db: Optional[Session] = None) -> str:
+    local_root = ensure_repository_local_files(repo, db=db)
+    target = safe_join_repo_path(local_root, rel_path)
     if not target.exists() or not target.is_file():
         raise FileNotFoundError(f"File '{rel_path}' not found in repository.")
     if is_sensitive_or_binary_file(target):
@@ -872,10 +914,9 @@ def read_repository_file(repo: Repository, rel_path: str) -> str:
     return redact_inline_secrets(raw)
 
 
-def read_repository_image(repo: Repository, rel_path: str) -> tuple[bytes, str]:
-    if not repo.local_path:
-        raise ValueError("Repository has not been cloned yet.")
-    target = safe_join_repo_path(repo.local_path, rel_path)
+def read_repository_image(repo: Repository, rel_path: str, db: Optional[Session] = None) -> tuple[bytes, str]:
+    local_root = ensure_repository_local_files(repo, db=db)
+    target = safe_join_repo_path(local_root, rel_path)
     if not target.exists() or not target.is_file():
         raise FileNotFoundError(f"Image '{rel_path}' not found in repository.")
     if not is_supported_image_file(target):

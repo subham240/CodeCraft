@@ -347,3 +347,83 @@ def test_usage_summary_and_direct_api_key_integration(client, tmp_path, monkeypa
     assert reset_resp.json()["session_llm"]["total_tokens"] == 0
     assert reset_resp.json()["persistent_llm"]["total_tokens"] >= 500
     llm_service.clear_runtime_state(reset_session=True)
+
+
+def test_postgres_url_normalization_and_ephemeral_recovery(client, monkeypatch):
+    import shutil
+    from app.core.config import Settings, get_settings
+    from app.services import repository_analyzer
+    from app.services.vector_service import vector_service
+
+    # 1. postgres:// and postgresql:// normalize cleanly to postgresql+psycopg://
+    s1 = Settings(DATABASE_URL="postgres://user:pass@ep-demo.neon.tech/neondb?sslmode=require")
+    assert s1.effective_database_url == "postgresql+psycopg://user:pass@ep-demo.neon.tech/neondb?sslmode=require"
+    assert s1.is_postgres is True
+
+    s2 = Settings(DATABASE_URL="postgresql://user:pass@ep-demo.neon.tech/neondb")
+    assert s2.effective_database_url == "postgresql+psycopg://user:pass@ep-demo.neon.tech/neondb"
+    assert s2.is_postgres is True
+
+    tc, TestSession, repos_dir = client
+    # 2. Passwords >72 bytes reject cleanly with 422 instead of 500
+    long_pw = tc.post(
+        "/api/auth/register",
+        json={"full_name": "Long Pass", "email": "longpw@codecraft.dev", "password": "A" * 80},
+    )
+    assert long_pw.status_code == 422
+
+    reg = tc.post(
+        "/api/auth/register",
+        json={"full_name": "Recovery User", "email": "recover@codecraft.dev", "password": "Password!123"},
+    )
+    assert reg.status_code == 201
+    uid = reg.json()["user"]["id"]
+    headers = {"Authorization": f"Bearer {reg.json()['access_token']}"}
+    repo_id = _seed_sample_repo(TestSession, repos_dir, uid)
+
+    # 3. Upsert vectors, wipe ChromaDB collection, and confirm zero-API-cost hydration from DB backup
+    dim = get_settings().EMBEDDING_DIMENSIONS
+    vec = [0.0] * dim
+    vec[0] = 1.0
+    chunks = [
+        {
+            "repository_id": repo_id,
+            "chunk_id": f"{repo_id}::app/main.py::login_endpoint",
+            "file_path": "app/main.py",
+            "source_type": "code",
+            "modality": "text",
+            "language": "python",
+            "symbol_name": "login_endpoint",
+            "symbol_type": "function",
+            "start_line": 6,
+            "end_line": 9,
+            "content_hash": "hash1",
+            "document": "File: app/main.py\ndef login_endpoint(username: str): ...",
+        }
+    ]
+    vector_service.upsert_chunks(chunks, [vec])
+    col_name = get_settings().CHROMA_COLLECTION_NAME
+    vector_service._client.delete_collection(name=col_name)
+    vector_service._collection = None
+
+    ver = vector_service.verify_repository_vectors(repo_id, expected_min_count=1)
+    assert ver["vector_count"] == 1
+    assert ver["dimensions_valid"] is True
+    hits = vector_service.query_repository(repo_id, vec, top_k=3)
+    assert len(hits) == 1
+    assert hits[0]["file_path"] == "app/main.py"
+
+    # 4. Wipe local cloned folder and verify Explorer file read auto-recovers on demand
+    shutil.rmtree(repos_dir / repo_id)
+    assert not (repos_dir / repo_id).exists()
+
+    def _mock_reclone(rid: str, _url: str):
+        restored = repos_dir / rid
+        (restored / "app").mkdir(parents=True, exist_ok=True)
+        (restored / "app" / "main.py").write_text("def login_endpoint(username: str):\n    return True\n", encoding="utf-8")
+        return restored, "main", "abc123"
+
+    monkeypatch.setattr(repository_analyzer, "clone_repository_to_workspace", _mock_reclone)
+    file_resp = tc.get(f"/api/repositories/{repo_id}/file", params={"path": "app/main.py"}, headers=headers)
+    assert file_resp.status_code == 200
+    assert "login_endpoint" in file_resp.json()["content"]

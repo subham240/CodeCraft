@@ -88,7 +88,7 @@ def safe_git_clone(repo_url: str, destination: Path, timeout_seconds: int = 120)
         "-c",
         "core.longpaths=true",
         "-c",
-        "core.hooksPath=NUL",
+        f"core.hooksPath={os.devnull}",
         "-c",
         "protocol.file.allow=never",
         "-c",

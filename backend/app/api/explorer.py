@@ -66,7 +66,7 @@ def get_file_content(
 ):
     repo = get_owned_repo(db, repo_id, current_user)
     try:
-        content = read_repository_file(repo, path)
+        content = read_repository_file(repo, path, db=db)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
     except ValueError as exc:
@@ -133,7 +133,7 @@ def get_repository_image(
 ):
     repo = get_owned_repo(db, repo_id, current_user)
     try:
-        raw_bytes, media_type = read_repository_image(repo, path)
+        raw_bytes, media_type = read_repository_image(repo, path, db=db)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
     except ValueError as exc:

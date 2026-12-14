@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { ThemeProvider } from '@/context/ThemeContext';
@@ -25,7 +25,7 @@ import { LoginPage } from '@/pages/LoginPage';
 import { SearchPage } from '@/pages/SearchPage';
 import { SignupPage } from '@/pages/SignupPage';
 import { ExecutionFlowPage } from '@/pages/ExecutionFlowPage';
-import { authService, executionFlowService, explorerService, functionService, repositoryService, searchService, settingsService, setStoredToken } from '@/services';
+import { authService, executionFlowService, explorerService, extractErrorMessage, functionService, repositoryService, searchService, settingsService, setStoredToken } from '@/services';
 import type { Repository } from '@/types';
 
 const wrap = (ui: React.ReactElement) =>
@@ -575,5 +575,23 @@ describe('CodeCraft Frontend Core Components', () => {
     expect(await screen.findByText('Cached AI summary output.')).toBeInTheDocument();
     expect(analyzeSpy).toHaveBeenCalledTimes(1);
     setStoredToken(null);
+  });
+
+  it('displays backend wake-up banner and cold-start error message cleanly on LoginPage', async () => {
+    wrap(<LoginPage />);
+    act(() => {
+      window.dispatchEvent(new CustomEvent('codecraft:backend-waking', { detail: { waking: true, attempt: 1 } }));
+    });
+    expect(await screen.findByText(/Waking up the backend server from sleep/i)).toBeInTheDocument();
+
+    act(() => {
+      window.dispatchEvent(new CustomEvent('codecraft:backend-waking', { detail: { waking: false } }));
+    });
+    await waitFor(() => {
+      expect(screen.queryByText(/Waking up the backend server from sleep/i)).not.toBeInTheDocument();
+    });
+
+    const coldErr = Object.assign(new Error('Network Error'), { isAxiosError: true, response: undefined });
+    expect(extractErrorMessage(coldErr)).toMatch(/waking up from sleep or unreachable/i);
   });
 });

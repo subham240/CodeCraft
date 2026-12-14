@@ -23,7 +23,7 @@ _REPOSITORY_COLUMN_MIGRATIONS = {
     "embedding_dimensions": "INTEGER",
     "processing_speed_items_per_sec": "FLOAT",
     "indexing_duration_seconds": "FLOAT",
-    "cancel_requested": "BOOLEAN NOT NULL DEFAULT 0",
+    "cancel_requested": "BOOLEAN NOT NULL DEFAULT FALSE",
 }
 
 _CHECKPOINT_COLUMN_MIGRATIONS = {

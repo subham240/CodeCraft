@@ -1,10 +1,25 @@
 from __future__ import annotations
 
+from array import array
 import threading
 from typing import Any, Dict, List, Optional
+import zlib
 
 from app.core.config import get_settings
 from app.core.logging import logger
+from app.database import session as db_session_mod
+from app.models.repository import Repository, RepositoryVector
+
+
+def _encode_embedding(vec: List[float]) -> bytes:
+    arr = array("f", vec)
+    return zlib.compress(arr.tobytes(), level=1)
+
+
+def _decode_embedding(raw: bytes) -> List[float]:
+    arr = array("f")
+    arr.frombytes(zlib.decompress(raw))
+    return arr.tolist()
 
 
 class VectorService:
@@ -109,11 +124,137 @@ class VectorService:
                 documents=documents[start:end],
                 metadatas=metadatas[start:end],
             )
+        self._persist_vectors_to_db(ids, documents, metadatas, embeddings)
         return len(ids)
+
+    def _persist_vectors_to_db(
+        self,
+        ids: List[str],
+        documents: List[str],
+        metadatas: List[Dict[str, Any]],
+        embeddings: List[List[float]],
+    ) -> None:
+        """Best-effort compressed embedding mirror in SQL/Postgres so ephemeral ChromaDB restarts recover without re-embedding."""
+        if not ids:
+            return
+        db = db_session_mod.SessionLocal()
+        try:
+            repo_ids = {str(m.get("repository_id") or "") for m in metadatas if m.get("repository_id")}
+            if not repo_ids:
+                return
+            existing_repos = {
+                r[0]
+                for r in db.query(Repository.id).filter(Repository.id.in_(list(repo_ids))).all()
+            }
+            if not existing_repos:
+                return
+
+            existing_rows = {
+                (row.repository_id, row.chunk_id): row
+                for row in db.query(RepositoryVector)
+                .filter(
+                    RepositoryVector.repository_id.in_(list(existing_repos)),
+                    RepositoryVector.chunk_id.in_(ids),
+                )
+                .all()
+            }
+
+            for idx, cid in enumerate(ids):
+                meta = metadatas[idx]
+                repo_id = str(meta.get("repository_id") or "")
+                if repo_id not in existing_repos:
+                    continue
+                encoded = _encode_embedding(embeddings[idx])
+                row = existing_rows.get((repo_id, cid))
+                if row is None:
+                    db.add(
+                        RepositoryVector(
+                            repository_id=repo_id,
+                            chunk_id=cid,
+                            document=documents[idx],
+                            metadata_json=meta,
+                            embedding_zlib=encoded,
+                        )
+                    )
+                else:
+                    row.document = documents[idx]
+                    row.metadata_json = meta
+                    row.embedding_zlib = encoded
+            db.commit()
+        except Exception as exc:
+            db.rollback()
+            logger.debug(f"Skipped DB vector mirror write: {exc}")
+        finally:
+            db.close()
+
+    def _ensure_repository_hydrated(self, repository_id: str) -> int:
+        """Restore repository vectors from persistent SQL/Postgres backup into ChromaDB if ephemeral disk cleared."""
+        collection = self._get_collection()
+        try:
+            existing = collection.get(where={"repository_id": repository_id}, limit=1, include=[])
+            if existing.get("ids"):
+                return 0
+        except Exception:
+            return 0
+
+        settings = get_settings()
+        expected_dim = settings.EMBEDDING_DIMENSIONS
+        db = db_session_mod.SessionLocal()
+        try:
+            rows = (
+                db.query(RepositoryVector)
+                .filter(RepositoryVector.repository_id == repository_id)
+                .all()
+            )
+            if not rows:
+                return 0
+
+            restored_ids: List[str] = []
+            restored_docs: List[str] = []
+            restored_metas: List[Dict[str, Any]] = []
+            restored_vecs: List[List[float]] = []
+
+            for row in rows:
+                try:
+                    vec = _decode_embedding(row.embedding_zlib)
+                except Exception:
+                    continue
+                if len(vec) != expected_dim:
+                    continue
+                meta = dict(row.metadata_json or {})
+                meta.setdefault("repository_id", repository_id)
+                meta.setdefault("chunk_id", row.chunk_id)
+                restored_ids.append(row.chunk_id)
+                restored_docs.append(row.document)
+                restored_metas.append(meta)
+                restored_vecs.append(vec)
+
+            if not restored_ids:
+                return 0
+
+            batch_size = 200
+            for start in range(0, len(restored_ids), batch_size):
+                end = start + batch_size
+                collection.upsert(
+                    ids=restored_ids[start:end],
+                    embeddings=restored_vecs[start:end],
+                    documents=restored_docs[start:end],
+                    metadatas=restored_metas[start:end],
+                )
+            logger.info(
+                f"Hydrated {len(restored_ids)} vectors for repository {repository_id} from database backup."
+            )
+            return len(restored_ids)
+        except Exception as exc:
+            logger.debug(f"Could not hydrate vectors for {repository_id} from DB: {exc}")
+            return 0
+        finally:
+            db.close()
 
     def get_existing_chunk_hashes(self, repository_id: str) -> Dict[str, str]:
         """Return mapping `{chunk_id: content_hash}` currently stored in the active collection."""
         collection = self._get_collection()
+        self._ensure_repository_hydrated(repository_id)
         try:
             res = collection.get(
                 where={"repository_id": repository_id},
@@ -136,6 +277,18 @@ class VectorService:
         collection = self._get_collection()
         for start in range(0, len(chunk_ids), 200):
             collection.delete(ids=chunk_ids[start : start + 200])
+        db = db_session_mod.SessionLocal()
+        try:
+            for start in range(0, len(chunk_ids), 200):
+                db.query(RepositoryVector).filter(
+                    RepositoryVector.chunk_id.in_(chunk_ids[start : start + 200])
+                ).delete(synchronize_session=False)
+            db.commit()
+        except Exception as exc:
+            db.rollback()
+            logger.debug(f"Skipped DB chunk vector deletion: {exc}")
+        finally:
+            db.close()
 
     def query_repository(
         self,
@@ -153,6 +306,7 @@ class VectorService:
             )
 
         collection = self._get_collection()
+        self._ensure_repository_hydrated(repository_id)
 
         clauses: List[Dict[str, Any]] = [{"repository_id": repository_id}]
         if language:
@@ -219,6 +373,7 @@ class VectorService:
         """Verify stored vector count and dimension alignment for migration confirmation."""
         settings = get_settings()
         collection = self._get_collection()
+        self._ensure_repository_hydrated(repository_id)
         res = collection.get(
             where={"repository_id": repository_id},
             include=["metadatas"],
@@ -263,6 +418,16 @@ class VectorService:
             collection.delete(where={"repository_id": repository_id})
         except Exception as exc:
             logger.warning(f"Failed deleting ChromaDB vectors for repo {repository_id}: {exc}")
+
+        db = db_session_mod.SessionLocal()
+        try:
+            db.query(RepositoryVector).filter(RepositoryVector.repository_id == repository_id).delete()
+            db.commit()
+        except Exception as exc:
+            db.rollback()
+            logger.debug(f"Skipped DB vector backup deletion for {repository_id}: {exc}")
+        finally:
+            db.close()
 
         if include_previous:
             settings = get_settings()

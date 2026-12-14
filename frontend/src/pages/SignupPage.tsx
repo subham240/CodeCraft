@@ -1,10 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { GlassButton, GlassInput, cn } from '@/components/ui/GlassPrimitives';
 import { useAuth } from '@/context/AuthContext';
-import { extractErrorMessage } from '@/services';
+import { extractErrorMessage, warmUpBackend } from '@/services';
 
 export const SignupPage: React.FC = () => {
   const { register } = useAuth();
@@ -16,7 +16,18 @@ export const SignupPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [wakingNotice, setWakingNotice] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    warmUpBackend();
+    const onWaking = (evt: Event) => {
+      const detail = (evt as CustomEvent<{ waking?: boolean }>).detail;
+      setWakingNotice(Boolean(detail?.waking));
+    };
+    window.addEventListener('codecraft:backend-waking', onWaking);
+    return () => window.removeEventListener('codecraft:backend-waking', onWaking);
+  }, []);
 
   const strength = useMemo(() => {
     let score = 0;
@@ -66,6 +77,11 @@ export const SignupPage: React.FC = () => {
       subtitle="Connect GitHub repositories and master codebases with Nemotron 3.5 Super VL 120B & Embed 8B."
     >
       <form onSubmit={handleSubmit} className="space-y-4">
+        {wakingNotice && (
+          <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200">
+            Waking up the backend server from sleep (first request may take 20–45 seconds)...
+          </div>
+        )}
         {error && (
           <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
             {error}

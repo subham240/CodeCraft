@@ -52,16 +52,17 @@ async def health_services(
         ServiceStatusItem(name="Backend API", status="online", detail="FastAPI server operational")
     ]
 
+    settings = get_settings()
+    db_service_name = "PostgreSQL" if settings.is_postgres else "SQLite"
     try:
         db.execute(text("SELECT 1"))
-        services.append(ServiceStatusItem(name="SQLite", status="online", detail="Database connection healthy"))
+        services.append(ServiceStatusItem(name=db_service_name, status="online", detail="Database connection healthy"))
     except Exception as exc:
-        services.append(ServiceStatusItem(name="SQLite", status="offline", detail=str(exc)))
+        services.append(ServiceStatusItem(name=db_service_name, status="offline", detail=str(exc)))
 
     chroma_status, chroma_detail = vector_service.check_status()
     services.append(ServiceStatusItem(name="ChromaDB", status=chroma_status, detail=chroma_detail))
 
-    settings = get_settings()
     err_sig = "err" if llm_service.recent_error_active else "ok"
     key_sig = f"{settings.NVIDIA_CHAT_MODEL}:{settings.EMBEDDING_MODEL}:{settings.nvidia_configured}:{settings.embedding_configured}:{err_sig}"
     now = time.monotonic()

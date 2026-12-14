@@ -1,0 +1,60 @@
+services:
+  - type: web
+    name: codecraft-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: NVIDIA_API_KEY
+        sync: false
+      - key: NVIDIA_EMBEDDING_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: NVIDIA_CHAT_MODEL
+        value: moonshotai/kimi-k3.1-pro
+      - key: NVIDIA_BASE_URL
+        value: https://integrate.api.nvidia.com/v1
+      - key: NVIDIA_MAX_TOKENS
+        value: "1024"
+      - key: NVIDIA_MAX_TOKENS_CAP
+        value: "2048"
+      - key: NVIDIA_MAX_PROMPT_TOKENS
+        value: "3500"
+      - key: NVIDIA_SESSION_TOKEN_BUDGET
+        value: "100000"
+      - key: NVIDIA_TEMPERATURE
+        value: "0.2"
+      - key: NVIDIA_ENABLE_THINKING
+        value: "false"
+      - key: NVIDIA_REASONING_EFFORT
+        value: low
+      - key: EMBEDDING_PROVIDER
+        value: nvidia
+      - key: EMBEDDING_MODEL
+        value: nvidia/nemotron-3.5-embed-8b
+      - key: EMBEDDING_DIMENSIONS
+        value: "4096"
+      - key: EMBEDDING_MAX_CONCURRENCY
+        value: "1"
+      - key: RETRIEVAL_TOP_K
+        value: "5"
+      - key: MAX_CONTEXT_CHARS
+        value: "7500"
+      - key: MAX_REPO_SIZE_MB
+        value: "25"
+      - key: MAX_REPO_FILES
+        value: "500"
+      - key: MAX_IMAGES_PER_REPO
+        value: "10"

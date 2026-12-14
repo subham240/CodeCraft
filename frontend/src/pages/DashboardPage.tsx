@@ -182,7 +182,7 @@ export const DashboardPage: React.FC = () => {
             Workspace Overview{user?.full_name ? ` — ${user.full_name.split(' ')[0]}` : ''}
           </h2>
           <p className="text-xs text-cc-text-secondary mt-0.5">
-            Full-screen developer intelligence powered by Kimi K3.1 Pro &amp; Nemotron 3.5 Embed 8B
+            Full-screen developer intelligence powered by Nemotron 3.5 Super VL 120B &amp; Embed 8B
           </p>
         </div>
 

@@ -131,7 +131,7 @@ def test_full_api_workflow_and_ownership(client):
     headers_a = {"Authorization": f"Bearer {tok_a}"}
     cfg_res = tc.get("/api/settings", headers=headers_a)
     assert cfg_res.status_code == 200
-    assert cfg_res.json()["nvidia_model"] == "moonshotai/kimi-k3.1-pro"
+    assert cfg_res.json()["nvidia_model"] == "nvidia/nemotron-3.5-super-vl-120b-a12b"
     assert cfg_res.json()["embedding_provider"] == "nvidia"
     assert cfg_res.json()["embedding_dimensions"] == 4096
     assert cfg_res.json()["embedding_model"] == "nvidia/nemotron-3.5-embed-8b"
@@ -277,7 +277,7 @@ def test_usage_summary_and_direct_api_key_integration(client, tmp_path, monkeypa
     # Record a real usage event and check /api/usage/summary aggregates session + SQLite usage cleanly
     llm_service._record_usage(
         LLMUsage(prompt_tokens=320, completion_tokens=180, total_tokens=500, reasoning_tokens=20),
-        model="moonshotai/kimi-k3.1-pro",
+        model="nvidia/nemotron-3.5-super-vl-120b-a12b",
         stream=True,
     )
 
@@ -317,7 +317,7 @@ def test_usage_summary_and_direct_api_key_integration(client, tmp_path, monkeypa
 
     # Accept verified key, persist into temp .env, mask secret in response, and clear error state
     async def _accept_probe(_key: str):
-        return "online", "Connected (moonshotai/kimi-k3.1-pro)"
+        return "online", "Connected (nvidia/nemotron-3.5-super-vl-120b-a12b)"
 
     monkeypatch.setattr(llm_service, "verify_api_key", _accept_probe)
     raw_secret = "nvapi-valid-test-key-0123456789abcd"

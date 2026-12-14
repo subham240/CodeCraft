@@ -62,7 +62,7 @@ def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(
         title="CodeCraft API",
-        description="AI-Powered GitHub Repository Intelligence Platform powered by Moonshot AI Kimi K3.1 Pro & NVIDIA Nemotron 3.5 Embed 8B",
+        description="AI-Powered GitHub Repository Intelligence Platform powered by NVIDIA Nemotron 3.5 Super VL 120B & Nemotron 3.5 Embed 8B",
         version=settings.APP_VERSION,
         lifespan=lifespan,
     )

@@ -63,7 +63,7 @@ export const SignupPage: React.FC = () => {
   return (
     <AuthLayout
       title="Create your CodeCraft account"
-      subtitle="Connect GitHub repositories and master codebases with Kimi K3.1 Pro & NVIDIA NIM."
+      subtitle="Connect GitHub repositories and master codebases with Nemotron 3.5 Super VL 120B & Embed 8B."
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (

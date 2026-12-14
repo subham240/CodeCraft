@@ -183,7 +183,7 @@ export const ImprovementsPage: React.FC = () => {
           <div className="flex justify-center">
             <NeuralNetwork active compact label={`Analyzing ${selectedFile}`} />
           </div>
-          <LoadingState message={`Synthesizing refactoring diff for ${selectedFile} with Kimi K3.1 Pro...`} />
+          <LoadingState message={`Synthesizing refactoring diff for ${selectedFile} with Nemotron 3.5 Super VL 120B...`} />
         </GlassCard>
       ) : result ? (
         <motion.div

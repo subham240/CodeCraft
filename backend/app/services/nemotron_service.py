@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-# Backwards-compatibility exports pointing exclusively to the unified LLMService (Kimi K3.1 Pro).
+# Backwards-compatibility exports pointing exclusively to the unified LLMService.
 from app.services.llm_service import (
     LLMAPIError as NemotronAPIError,
     LLMCompletionResult,

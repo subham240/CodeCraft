@@ -191,7 +191,7 @@ async def analyze_execution_flow(
 
     mermaid_diagram = "\n".join(mermaid_lines)
 
-    # 5. Optional AI summary via Kimi K3.1 Pro
+    # 5. Optional AI summary via Nemotron 3.5 Super VL 120B
     ai_explanation: Optional[str] = None
     if payload.include_ai_summary and settings.nvidia_configured:
         summary_context = (

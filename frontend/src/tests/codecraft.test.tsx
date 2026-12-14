@@ -358,7 +358,7 @@ describe('CodeCraft Frontend Core Components', () => {
     const updateSpy = vi.spyOn(settingsService, 'updateApiKey').mockResolvedValue({
       updated: true,
       verified: true,
-      verification_detail: 'NVIDIA Chat API key: Connected (moonshotai/kimi-k3.1-pro)',
+      verification_detail: 'NVIDIA Chat API key: Connected (nvidia/nemotron-3.5-super-vl-120b-a12b)',
       nvidia_configured: true,
       embedding_configured: true,
       nvidia_api_key_masked: 'nvapi-••••wxyz',
@@ -381,7 +381,7 @@ describe('CodeCraft Frontend Core Components', () => {
         <ApiUsagePanel
           onRefreshUsage={onRefresh}
           usage={{
-            chat_model: 'moonshotai/kimi-k3.1-pro',
+            chat_model: 'nvidia/nemotron-3.5-super-vl-120b-a12b',
             embedding_model: 'nvidia/nemotron-3.5-embed-8b',
             nvidia_configured: true,
             embedding_configured: true,

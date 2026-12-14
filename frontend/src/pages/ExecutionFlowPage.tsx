@@ -529,7 +529,7 @@ export const ExecutionFlowPage: React.FC = () => {
 
           {flow.ai_explanation && (
             <GlassCard className="space-y-2">
-              <h3 className="text-sm font-semibold text-cc-cyan">Kimi K3.1 Pro Flow Summary</h3>
+              <h3 className="text-sm font-semibold text-cc-cyan">Nemotron 3.5 Super VL 120B Flow Summary</h3>
               <div className="cc-markdown text-xs">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{flow.ai_explanation}</ReactMarkdown>
               </div>

@@ -176,14 +176,14 @@ def test_kimi_payload_reasoning_effort_tools_json_and_streaming_usage(monkeypatc
     get_settings.cache_clear()
 
     cfg = get_settings()
-    assert cfg.NVIDIA_CHAT_MODEL == "moonshotai/kimi-k3.1-pro"
-    assert cfg.NVIDIA_MODEL == "moonshotai/kimi-k3.1-pro"
+    assert cfg.NVIDIA_CHAT_MODEL == "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    assert cfg.NVIDIA_MODEL == "nvidia/nemotron-3.5-super-vl-120b-a12b"
     assert cfg.EMBEDDING_MODEL == "nvidia/nemotron-3.5-embed-8b"
 
     svc = LLMService()
 
     payload_no_think = svc._build_payload([{"role": "user", "content": "hello"}], stream=True, enable_thinking=False)
-    assert payload_no_think["model"] == "moonshotai/kimi-k3.1-pro"
+    assert payload_no_think["model"] == "nvidia/nemotron-3.5-super-vl-120b-a12b"
     assert "chat_template_kwargs" not in payload_no_think
     assert "enable_thinking" not in payload_no_think
     assert payload_no_think["reasoning_effort"] == "none"
@@ -249,7 +249,7 @@ def test_kimi_payload_reasoning_effort_tools_json_and_streaming_usage(monkeypatc
                 def json(self):
                     if req_payload.get("tools"):
                         return {
-                            "model": "moonshotai/kimi-k3.1-pro",
+                            "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
                             "choices": [
                                 {
                                     "finish_reason": "tool_calls",
@@ -268,7 +268,7 @@ def test_kimi_payload_reasoning_effort_tools_json_and_streaming_usage(monkeypatc
                             "usage": {"prompt_tokens": 50, "completion_tokens": 20, "total_tokens": 70},
                         }
                     return {
-                        "model": "moonshotai/kimi-k3.1-pro",
+                        "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
                         "choices": [
                             {
                                 "finish_reason": "stop",
@@ -314,7 +314,7 @@ def test_kimi_payload_reasoning_effort_tools_json_and_streaming_usage(monkeypatc
     assert svc.recent_error_active is False
 
     # Verify degraded health reporting after upstream 503 failure
-    svc._record_failure("NVIDIA NIM queue overloaded for moonshotai/kimi-k3.1-pro (HTTP 503 max queue wait reached).")
+    svc._record_failure("NVIDIA NIM queue overloaded for nvidia/nemotron-3.5-super-vl-120b-a12b (HTTP 503 max queue wait reached).")
     assert svc.recent_error_active is True
 
     class FakeModelsClient:
@@ -332,7 +332,7 @@ def test_kimi_payload_reasoning_effort_tools_json_and_streaming_usage(monkeypatc
                 status_code = 200
 
                 def json(self):
-                    return {"data": [{"id": "moonshotai/kimi-k3.1-pro"}]}
+                    return {"data": [{"id": "nvidia/nemotron-3.5-super-vl-120b-a12b"}]}
 
             return _R()
 
@@ -341,7 +341,7 @@ def test_kimi_payload_reasoning_effort_tools_json_and_streaming_usage(monkeypatc
     assert st == "degraded" and "503" in detail
     svc._record_success()
     st_ok, detail_ok = asyncio.run(svc.check_status())
-    assert st_ok == "online" and "moonshotai/kimi-k3.1-pro" in detail_ok
+    assert st_ok == "online" and "nvidia/nemotron-3.5-super-vl-120b-a12b" in detail_ok
     monkeypatch.setattr(httpx, "AsyncClient", FakeAsyncClient)
 
     # Verify tool calling & structured JSON helpers

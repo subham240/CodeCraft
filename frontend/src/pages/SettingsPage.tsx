@@ -168,7 +168,7 @@ export const SettingsPage: React.FC = () => {
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2 text-sm font-semibold text-cc-text">
               <Server className="w-4 h-4 text-[#FF9B35]" />
-              Kimi K3.1 Pro &amp; Infrastructure Status
+              Nemotron 3.5 Super VL 120B &amp; Infrastructure Status
             </div>
             <StatusIndicator
               status={cfg.nvidia_configured ? 'online' : 'unconfigured'}
@@ -276,7 +276,7 @@ export const SettingsPage: React.FC = () => {
                   onChange={(e) => setCfg({ ...cfg, nvidia_enable_thinking: e.target.checked })}
                   className="accent-[#FF9B35]"
                 />
-                Enable Kimi K3.1 Pro reasoning trace
+                Enable Nemotron reasoning trace (thinking mode)
               </label>
             </div>
           </div>

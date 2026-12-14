@@ -158,7 +158,7 @@ async def analyze_bugs(
     note = (
         None
         if (not payload.include_ai_review or settings.nvidia_configured)
-        else "Static analysis completed. Contextual Kimi K3.1 Pro AI review was skipped because NVIDIA_API_KEY is not configured in backend/.env."
+        else "Static analysis completed. Contextual Nemotron 3.5 Super VL 120B AI review was skipped because NVIDIA_API_KEY is not configured in backend/.env."
     )
 
     return BugAnalysisResponse(

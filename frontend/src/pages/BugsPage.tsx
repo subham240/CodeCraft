@@ -149,7 +149,7 @@ export const BugsPage: React.FC = () => {
         <div>
           <h2 className="text-lg font-display font-bold text-cc-text">Bug &amp; Security Analysis</h2>
           <p className="text-xs text-cc-text-secondary">
-            Static pattern inspection combined with grounded Kimi K3.1 Pro code auditing (no code is executed).
+            Static pattern inspection combined with grounded Nemotron 3.5 Super VL 120B code auditing (no code is executed).
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -253,7 +253,7 @@ export const BugsPage: React.FC = () => {
             </span>
           </div>
           <DataStream active tone="rose" />
-          <LoadingState message="Scanning repository files with static analyzers and Kimi K3.1 Pro..." />
+          <LoadingState message="Scanning repository files with static analyzers and Nemotron 3.5 Super VL 120B..." />
         </GlassCard>
       ) : loading ? (
         <LoadingState message="Loading findings..." />
@@ -361,7 +361,7 @@ export const BugsPage: React.FC = () => {
         maxWidth="max-w-2xl"
       >
         {explaining ? (
-          <LoadingState message="Analyzing finding with Kimi K3.1 Pro..." />
+          <LoadingState message="Analyzing finding with Nemotron 3.5 Super VL 120B..." />
         ) : (
           <div className="cc-markdown text-xs max-h-96 overflow-y-auto">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{aiNote}</ReactMarkdown>

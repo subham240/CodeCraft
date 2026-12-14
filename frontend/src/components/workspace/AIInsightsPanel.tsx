@@ -156,7 +156,7 @@ export const AIInsightsPanel: React.FC<AIInsightsPanelProps> = ({
                   type="button"
                   onClick={() => handleExplain(sym)}
                   className="text-[11px] px-2 py-1 rounded-lg bg-cc-cyan/10 text-cc-cyan hover:bg-cc-cyan/20 shrink-0"
-                  title="Explain symbol with Kimi K3.1 Pro"
+                  title="Explain symbol with Nemotron 3.5 Super VL 120B"
                 >
                   Explain
                 </button>

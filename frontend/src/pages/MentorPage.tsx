@@ -176,7 +176,7 @@ export const MentorPage: React.FC = () => {
       role: 'assistant',
       content: '',
       citations: [],
-      model_used: 'moonshotai/kimi-k3.1-pro',
+      model_used: 'nvidia/nemotron-3.5-super-vl-120b-a12b',
       created_at: nowIso,
     };
 
@@ -250,7 +250,7 @@ export const MentorPage: React.FC = () => {
         completedTimerRef.current = window.setTimeout(() => setOrbState('idle'), 1600);
       }
     } catch (err) {
-      applyStreamFailure(extractErrorMessage(err, 'Failed getting response from Kimi K3.1 Pro.'));
+      applyStreamFailure(extractErrorMessage(err, 'Failed getting response from Nemotron 3.5 Super VL 120B.'));
     } finally {
       setLiveStatus(null);
       setStreaming(false);
@@ -268,7 +268,7 @@ export const MentorPage: React.FC = () => {
     return (
       <EmptyState
         title="Connect a repository to start AI Mentor"
-        description="Once a repository is indexed, you can ask Kimi K3.1 Pro anything about its architecture, files, and bugs."
+        description="Once a repository is indexed, you can ask Nemotron 3.5 Super VL 120B anything about its architecture, files, and bugs."
         icon={<Bot className="w-6 h-6" />}
         action={<GlassButton onClick={() => navigate('/repositories?connect=1')}>Connect Repository</GlassButton>}
       />
@@ -365,10 +365,10 @@ export const MentorPage: React.FC = () => {
                   : orbState === 'thinking'
                   ? 'Retrieving ChromaDB context & reasoning...'
                   : orbState === 'generating'
-                  ? 'Streaming grounded response from Kimi K3.1 Pro...'
+                  ? 'Streaming grounded response from Nemotron 3.5 Super VL 120B...'
                   : orbState === 'error'
                   ? 'Attention needed — inspect status below'
-                  : 'Moonshot AI Kimi K3.1 Pro • Grounded RAG Mentor'}
+                  : 'Nemotron 3.5 Super VL 120B • Grounded RAG Mentor'}
               </p>
             </div>
           </div>

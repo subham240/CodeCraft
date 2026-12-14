@@ -182,7 +182,7 @@ async def analyze_repository_bugs(
                     if len(findings) >= 60:
                         break
 
-    # 2. Contextual AI Audit via Moonshot AI Kimi K3.1 Pro
+    # 2. Contextual AI Audit via NVIDIA Nemotron 3.5 Super VL 120B
     if include_ai_review and settings.nvidia_configured:
         code_files = [
             rf
@@ -264,11 +264,11 @@ async def analyze_repository_bugs(
                             supporting_code=code_ctx,
                             explanation=str(item.get("explanation") or "")[:1500],
                             suggested_fix=str(item.get("suggested_fix") or "")[:1500],
-                            source="kimi_ai",
+                            source="nemotron_ai",
                         )
                     )
             except LLMAPIError as exc:
-                logger.warning(f"Kimi AI bug review skipped: {exc}")
+                logger.warning(f"Nemotron AI bug review skipped: {exc}")
 
     for finding in findings:
         db.add(finding)

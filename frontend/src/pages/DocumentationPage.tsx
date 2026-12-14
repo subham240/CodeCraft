@@ -203,7 +203,7 @@ export const DocumentationPage: React.FC = () => {
             <NeuralNetwork active compact label="Synthesizing Repository Documentation" />
           </div>
           <DataStream active tone="cyan" />
-          <LoadingState message="Generating repository documentation with Kimi K3.1 Pro..." />
+          <LoadingState message="Generating repository documentation with Nemotron 3.5 Super VL 120B..." />
         </GlassCard>
       ) : markdown ? (
         <motion.div

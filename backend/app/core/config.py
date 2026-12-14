@@ -60,11 +60,11 @@ class Settings(BaseSettings):
     CHROMA_PERSIST_DIR: str = str((RUNTIME_DATA_ROOT / "chroma").as_posix())
     REPOS_STORAGE_DIR: str = str((RUNTIME_DATA_ROOT / "repositories").as_posix())
 
-    # NVIDIA Hosted Chat LLM (Moonshot AI Kimi K3.1 Pro) & Nemotron 3.5 Embed 8B (Multimodal Embeddings)
+    # NVIDIA Hosted Chat LLM (Nemotron 3.5 Super VL 120B) & Nemotron 3.5 Embed 8B (Multimodal Embeddings)
     NVIDIA_API_KEY: str = ""
     NVIDIA_EMBEDDING_API_KEY: str = ""
     NVIDIA_CHAT_MODEL: str = Field(
-        default="moonshotai/kimi-k3.1-pro",
+        default="nvidia/nemotron-3.5-super-vl-120b-a12b",
         validation_alias=AliasChoices("NVIDIA_CHAT_MODEL", "NVIDIA_MODEL"),
     )
     NVIDIA_BASE_URL: str = "https://integrate.api.nvidia.com/v1"

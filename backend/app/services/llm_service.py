@@ -50,7 +50,7 @@ class LLMCompletionResult:
 
 
 class LLMService:
-    """Reusable OpenAI-compatible async client for NVIDIA-hosted Kimi K3.1 Pro."""
+    """Reusable OpenAI-compatible async client for NVIDIA-hosted chat models (Nemotron 3.5 Super VL 120B)."""
 
     _THINK_TAG_RE = re.compile(r"<think>[\s\S]*?</think>", re.IGNORECASE)
 
@@ -558,7 +558,7 @@ class LLMService:
                             self._log_transient_retry(resp.status_code, attempt, max_attempts, wait_s, stream=True)
                             if on_status:
                                 await on_status(
-                                    f"Kimi K3.1 Pro queue busy upstream (HTTP {resp.status_code}) — retrying ({attempt + 2}/{max_attempts}) in {wait_s:.1f}s..."
+                                    f"NVIDIA NIM queue busy upstream (HTTP {resp.status_code}) — retrying ({attempt + 2}/{max_attempts}) in {wait_s:.1f}s..."
                                 )
                             await asyncio.sleep(wait_s)
                             continue
@@ -589,7 +589,7 @@ class LLMService:
                             if not choices:
                                 continue
                             delta = choices[0].get("delta") or {}
-                            # Kimi K3.1 Pro separates internal CoT into delta.reasoning_content;
+                            # Model separates internal CoT into delta.reasoning_content;
                             # stream only user-visible delta.content while preserving <think> strip guard.
                             token = delta.get("content")
                             if not token:
@@ -646,7 +646,7 @@ class LLMService:
                     wait_s = min(2.0 * (attempt + 1), 8.0)
                     if on_status:
                         await on_status(
-                            f"Kimi K3.1 Pro timed out waiting for response — retrying ({attempt + 2}/{max_attempts})..."
+                            f"NVIDIA NIM timed out waiting for response — retrying ({attempt + 2}/{max_attempts})..."
                         )
                     await asyncio.sleep(wait_s)
                     continue

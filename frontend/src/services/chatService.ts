@@ -93,7 +93,7 @@ export const chatService = {
               callbacks.onMeta?.({
                 conversation_id: evt.conversation_id,
                 citations: evt.citations || [],
-                model_used: evt.model_used || 'moonshotai/kimi-k3.1-pro',
+                model_used: evt.model_used || 'nvidia/nemotron-3.5-super-vl-120b-a12b',
               });
             } else if (evt.type === 'status' && evt.detail) {
               callbacks.onStatus?.(evt.detail);

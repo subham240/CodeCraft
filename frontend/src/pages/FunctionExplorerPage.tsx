@@ -349,7 +349,7 @@ export const FunctionExplorerPage: React.FC = () => {
                   </pre>
                 </div>
 
-                {explaining && <LoadingState message="Asking Kimi K3.1 Pro to explain function..." />}
+                {explaining && <LoadingState message="Asking Nemotron 3.5 Super VL 120B to explain function..." />}
                 {explanation && (
                   <div className="rounded-xl bg-white/[0.04] border border-cc-cyan/30 p-4 space-y-2">
                     <p className="text-xs font-semibold text-cc-cyan">AI Function Explanation</p>

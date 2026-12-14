@@ -14,6 +14,7 @@ from app.core.security import get_current_user
 from app.database import session as db_session_mod
 from app.database.session import get_db
 from app.models.conversation import Conversation, Message
+from app.models.repository import Repository
 from app.models.user import User
 from app.schemas.chat import (
     ChatRequest,
@@ -63,37 +64,32 @@ async def chat_with_repository(
         except (LLMAPIError, EmbeddingAPIError) as exc:
             raise HTTPException(status_code=exc.status_code, detail=str(exc))
 
-    status_queue: asyncio.Queue[Dict[str, Any]] = asyncio.Queue()
-
-    async def _push_status(detail: str) -> None:
-        await status_queue.put({"type": "status", "detail": detail})
-
-    try:
-        conv, citations, stream_gen = await prepare_and_stream_rag_chat(
-            db=db,
-            repo=repo,
-            user_id=current_user.id,
-            question=payload.message,
-            conversation_id=payload.conversation_id,
-            top_k=payload.top_k,
-            on_status=_push_status,
+    settings = get_settings()
+    if not settings.nvidia_configured:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="NVIDIA_API_KEY is not configured. Add your key to D:\\CodeCraft\\backend\\.env and restart the backend.",
         )
-    except (LLMAPIError, EmbeddingAPIError) as exc:
+    try:
+        llm_service._check_session_budget()
+    except LLMAPIError as exc:
         raise HTTPException(status_code=exc.status_code, detail=str(exc))
 
-    settings = get_settings()
-    conv_id = str(conv.id)
-    citations_payload = [c.model_dump() for c in citations]
+    repo_id_str = str(repo.id)
+    user_id_str = str(current_user.id)
+    question_text = payload.message
+    conv_id_opt = payload.conversation_id
+    top_k_opt = payload.top_k
 
-    def _rollback_aborted_turn() -> None:
+    def _rollback_aborted_turn(target_conv_id: str) -> None:
         clean_db = db_session_mod.SessionLocal()
         try:
-            conv_row = clean_db.query(Conversation).filter(Conversation.id == conv_id).first()
+            conv_row = clean_db.query(Conversation).filter(Conversation.id == target_conv_id).first()
             if not conv_row:
                 return
             msgs = (
                 clean_db.query(Message)
-                .filter(Message.conversation_id == conv_id)
+                .filter(Message.conversation_id == target_conv_id)
                 .order_by(Message.created_at.desc())
                 .all()
             )
@@ -109,6 +105,40 @@ async def chat_with_repository(
             clean_db.close()
 
     async def event_stream():
+        status_queue: asyncio.Queue[Dict[str, Any]] = asyncio.Queue()
+
+        async def _push_status(detail: str) -> None:
+            await status_queue.put({"type": "status", "detail": detail})
+
+        # Emit immediate status frame before embedding retrieval so the UI updates without waiting.
+        yield f"data: {json.dumps({'type': 'status', 'detail': 'Searching repository context...'})}\n\n"
+
+        prep_db = db_session_mod.SessionLocal()
+        try:
+            prep_repo = prep_db.query(Repository).filter(Repository.id == repo_id_str).first()
+            if not prep_repo:
+                yield f"data: {json.dumps({'type': 'error', 'detail': 'Repository no longer exists.'})}\n\n"
+                return
+            conv, citations, stream_gen = await prepare_and_stream_rag_chat(
+                db=prep_db,
+                repo=prep_repo,
+                user_id=user_id_str,
+                question=question_text,
+                conversation_id=conv_id_opt,
+                top_k=top_k_opt,
+                on_status=_push_status,
+            )
+            conv_id = str(conv.id)
+            citations_payload = [c.model_dump() for c in citations]
+        except (LLMAPIError, EmbeddingAPIError) as exc:
+            yield f"data: {json.dumps({'type': 'error', 'detail': str(exc)})}\n\n"
+            return
+        except Exception as exc:
+            yield f"data: {json.dumps({'type': 'error', 'detail': f'Failed preparing chat response: {exc}'})}\n\n"
+            return
+        finally:
+            prep_db.close()
+
         meta_payload = {
             "type": "meta",
             "conversation_id": conv_id,
@@ -116,6 +146,7 @@ async def chat_with_repository(
             "model_used": settings.NVIDIA_CHAT_MODEL,
         }
         yield f"data: {json.dumps(meta_payload)}\n\n"
+        yield f"data: {json.dumps({'type': 'status', 'detail': 'Generating answer...'})}\n\n"
 
         chunks_acc: List[str] = []
 
@@ -143,7 +174,7 @@ async def chat_with_repository(
                         yield f"data: {json.dumps({'type': 'token', 'content': tok})}\n\n"
                 elif kind == "_err":
                     if not chunks_acc:
-                        _rollback_aborted_turn()
+                        _rollback_aborted_turn(conv_id)
                     yield f"data: {json.dumps({'type': 'error', 'detail': item.get('detail') or 'Streaming failed.'})}\n\n"
                     return
                 elif kind == "_eof":

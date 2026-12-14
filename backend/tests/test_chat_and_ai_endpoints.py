@@ -134,7 +134,7 @@ def test_streaming_chat_explain_improvements_and_docs(client, monkeypatch):
         assert resp.status_code == 200
         body = "".join(resp.iter_text())
         assert '"type": "meta"' in body
-        assert '"moonshotai/kimi-k3.1-pro"' in body
+        assert '"nvidia/nemotron-3.5-super-vl-120b-a12b"' in body
         assert '"type": "token"' in body
         assert '"type": "done"' in body
         assert "src/server.py" in body
@@ -144,7 +144,7 @@ def test_streaming_chat_explain_improvements_and_docs(client, monkeypatch):
     convs = hist.json()
     assert len(convs) == 1
     assert len(convs[0]["messages"]) == 2
-    assert convs[0]["messages"][1]["model_used"] == "moonshotai/kimi-k3.1-pro"
+    assert convs[0]["messages"][1]["model_used"] == "nvidia/nemotron-3.5-super-vl-120b-a12b"
     assert "get_items" in convs[0]["messages"][1]["content"]
 
     # 2. Explain endpoint
@@ -154,7 +154,7 @@ def test_streaming_chat_explain_improvements_and_docs(client, monkeypatch):
         headers=headers,
     )
     assert exp.status_code == 200
-    assert exp.json()["model_used"] == "moonshotai/kimi-k3.1-pro"
+    assert exp.json()["model_used"] == "nvidia/nemotron-3.5-super-vl-120b-a12b"
     assert exp.json()["token_usage"]["total_tokens"] == 60
     assert exp.json()["citations"][0]["file_path"] == "src/server.py"
 
@@ -165,7 +165,7 @@ def test_streaming_chat_explain_improvements_and_docs(client, monkeypatch):
         headers=headers,
     )
     assert imp.status_code == 200
-    assert imp.json()["model_used"] == "moonshotai/kimi-k3.1-pro"
+    assert imp.json()["model_used"] == "nvidia/nemotron-3.5-super-vl-120b-a12b"
     assert "limit: int" in imp.json()["suggested_code"]
 
     # 4. Documentation generator endpoint
@@ -175,7 +175,7 @@ def test_streaming_chat_explain_improvements_and_docs(client, monkeypatch):
         headers=headers,
     )
     assert doc.status_code == 200
-    assert doc.json()["model_used"] == "moonshotai/kimi-k3.1-pro"
+    assert doc.json()["model_used"] == "nvidia/nemotron-3.5-super-vl-120b-a12b"
     assert "GET /items" in doc.json()["markdown"]
 
     # 5. Clear chat history
@@ -186,9 +186,9 @@ def test_streaming_chat_explain_improvements_and_docs(client, monkeypatch):
     # 6. Verify SSE status notification + orphan turn rollback when upstream 503 exhausts
     async def failing_stream_chat(*_args, on_status=None, **_kwargs):
         if on_status:
-            await on_status("Kimi K3.1 Pro queue busy upstream (HTTP 503) — retrying (2/5)...")
+            await on_status("NVIDIA NIM queue busy upstream (HTTP 503) — retrying (2/5)...")
         raise LLMAPIError(
-            "NVIDIA NIM queue overloaded for moonshotai/kimi-k3.1-pro (HTTP 503 max queue wait reached). Please retry shortly.",
+            "NVIDIA NIM queue overloaded for nvidia/nemotron-3.5-super-vl-120b-a12b (HTTP 503 max queue wait reached). Please retry shortly.",
             status_code=503,
         )
         yield ""  # pragma: no cover

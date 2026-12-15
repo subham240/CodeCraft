@@ -1,13 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="cc-grad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#27D9F2" />
-      <stop offset="50%" stop-color="#438BFF" />
-      <stop offset="100%" stop-color="#925BFF" />
+    <linearGradient id="cc-grad" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF9B35" />
+      <stop offset="100%" stop-color="#D58D70" />
     </linearGradient>
+    <radialGradient id="cc-glow" cx="50%" cy="18%" r="70%">
+      <stop offset="0%" stop-color="#FF9B35" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#080807" stop-opacity="0" />
+    </radialGradient>
   </defs>
-  <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#0B1830" stroke="url(#cc-grad)" stroke-width="4" />
-  <path d="M25 23L16 32L25 41" stroke="#27D9F2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M39 23L48 32L39 41" stroke="#925BFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M35 21L29 43" stroke="#F4F7FF" stroke-width="3" stroke-linecap="round" />
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="#080807" stroke="#292522" stroke-width="2" />
+  <rect x="2" y="2" width="60" height="60" rx="13" fill="url(#cc-glow)" />
+  <polygon
+    points="32,8 53,20 53,44 32,56 11,44 11,20"
+    fill="#111110"
+    stroke="url(#cc-grad)"
+    stroke-width="3.5"
+    stroke-linejoin="round"
+  />
+  <path d="M25.5 23.5L17 32L25.5 40.5" stroke="#FF9B35" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38.5 23.5L47 32L38.5 40.5" stroke="#D58D70" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M34.8 21.5L29.2 42.5" stroke="#F5F3F0" stroke-width="3.2" stroke-linecap="round" />
 </svg>
